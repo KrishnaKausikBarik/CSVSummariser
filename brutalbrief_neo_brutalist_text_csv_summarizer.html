@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEXT &amp; CSV SUMMARIZER — LOCAL PROCESSOR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --neo-yellow: #FFE600;
+      --neo-green: #00F59B;
+      --neo-lilac: #E2D9FF;
+      --neo-black: #000000;
+      --neo-white: #FFFFFF;
+    }
+
+    body {
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--neo-black);
+      min-height: 100vh;
+    }
+
+    .font-mono-clean {
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* Neo-Brutalist Cards */
+    .brutal-card {
+      background-color: var(--neo-white);
+      border: 3px solid var(--neo-black);
+      box-shadow: 4px 4px 0px var(--neo-black);
+      border-radius: 4px;
+    }
+
+    .brutal-card-lg {
+      background-color: var(--neo-white);
+      border: 3px solid var(--neo-black);
+      box-shadow: 6px 6px 0px var(--neo-black);
+      border-radius: 4px;
+    }
+
+    /* Mechanical Push Buttons */
+    .brutal-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.05em;
+      border: 3px solid var(--neo-black);
+      box-shadow: 4px 4px 0px var(--neo-black);
+      border-radius: 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+    }
+
+    .brutal-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--neo-black);
+    }
+
+    .brutal-btn:active {
+      transform: translate(4px, 4px) !important;
+      box-shadow: 0px 0px 0px var(--neo-black) !important;
+    }
+
+    /* Color variations */
+    .btn-yellow { background-color: var(--neo-yellow); color: var(--neo-black); }
+    .btn-green  { background-color: var(--neo-green);  color: var(--neo-black); }
+    .btn-lilac  { background-color: var(--neo-lilac);  color: var(--neo-black); }
+    .btn-white  { background-color: var(--neo-white);  color: var(--neo-black); }
+    .btn-black  { background-color: var(--neo-black);  color: var(--neo-white); }
+
+    /* Neo-Brutalist Inputs */
+    .brutal-field {
+      width: 100%;
+      border: 3px solid var(--neo-black);
+      border-radius: 4px;
+      background-color: var(--neo-white);
+      outline: none;
+      font-family: 'Space Mono', monospace;
+      box-shadow: 3px 3px 0px rgba(0,0,0,0.12);
+      transition: box-shadow 0.1s ease, border-color 0.1s ease;
+    }
+
+    .brutal-field:focus {
+      border-color: var(--neo-black);
+      box-shadow: 4px 4px 0px var(--neo-black);
+      background-color: #FAFAFA;
+    }
+
+    /* Length Options */
+    .length-pill {
+      border: 2px solid var(--neo-black);
+      font-weight: 800;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      padding: 6px 14px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.1s ease;
+    }
+    .length-pill.active {
+      background-color: var(--neo-yellow);
+      box-shadow: 2px 2px 0px var(--neo-black);
+    }
+    .length-pill:not(.active) {
+      background-color: var(--neo-white);
+    }
+    .length-pill:not(.active):hover {
+      background-color: #EFEFEF;
+    }
+
+    /* Neo-Brutalist Table */
+    .brutal-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .brutal-table th {
+      border: 2px solid var(--neo-black);
+      background-color: var(--neo-yellow);
+      padding: 8px 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      text-align: left;
+    }
+    .brutal-table td {
+      border: 2px solid var(--neo-black);
+      padding: 8px 12px;
+      background-color: var(--neo-white);
+      font-size: 0.76rem;
+    }
+    .brutal-table tr:nth-child(even) td {
+      background-color: #FFFDEE;
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-8 flex flex-col items-center">
+
+  <div class="w-full max-w-4xl flex flex-col gap-6">
+
+    <!-- HEADER -->
+    <header class="brutal-card p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block bg-[#000000] text-[#FFFFFF] border-2 border-black px-2 py-0.5 text-xs font-mono-clean font-bold tracking-widest uppercase">
+            LOCAL PROCESSOR
+          </span>
+          <span class="inline-block bg-[#FFE600] border-2 border-black px-2 py-0.5 text-xs font-mono-clean font-bold tracking-widest uppercase">
+            VERSION 2.0
+          </span>
+          <span id="ollamaStatus" class="inline-block bg-[#E2D9FF] border-2 border-black px-2 py-0.5 text-xs font-mono-clean font-bold tracking-widest uppercase">OLLAMA: CONNECTING</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase mt-2">
+          TEXT &amp; CSV SUMMARIZER
+        </h1>
+        <p class="text-xs sm:text-sm font-mono-clean font-bold text-slate-700 mt-1">
+          Local Ollama AI summaries and CSV analytics. Your data stays on this PC.
+        </p>
+      </div>
+
+      <!-- Quick Sample Buttons -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="sampleBtn" onclick="loadSample()" class="brutal-btn btn-lilac px-3.5 py-2">
+          LOAD TECH ARTICLE
+        </button>
+      </div>
+    </header>
+
+    <!-- MODE SWITCHER -->
+    <div class="grid grid-cols-2 gap-3">
+      <button id="tabText" onclick="setMode('text')" class="brutal-btn btn-yellow py-3 text-sm font-extrabold tracking-wider">
+        [TEXT MODE]
+      </button>
+      <button id="tabCsv" onclick="setMode('csv')" class="brutal-btn btn-white py-3 text-sm font-extrabold tracking-wider">
+        [CSV MODE]
+      </button>
+    </div>
+
+    <!-- MAIN INTERFACE -->
+    <main class="flex flex-col gap-6">
+
+      <!-- 1. TEXT MODE PANEL -->
+      <section id="panelText" class="brutal-card-lg p-5 sm:p-7 flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b-2 border-black pb-3">
+          <span class="font-extrabold text-xs sm:text-sm uppercase tracking-wider font-mono-clean">
+            SOURCE TEXT INPUT
+          </span>
+          <div class="flex gap-2">
+            <button onclick="clearText()" class="brutal-btn btn-white px-3 py-1 text-xs">
+              CLEAR
+            </button>
+          </div>
+        </div>
+
+        <!-- File Upload / Drag Zone -->
+        <div id="textDropZone"
+             onclick="document.getElementById('textFileInput').click()"
+             ondragover="handleTextDrag(event, true)"
+             ondragleave="handleTextDrag(event, false)"
+             ondrop="handleTextDrop(event)"
+             class="border-2 border-dashed border-black rounded p-4 text-center cursor-pointer bg-[#FFFDF7] hover:bg-[#FFF9D2] transition-colors">
+          <input type="file" id="textFileInput" accept=".txt,.text,.md" class="hidden" onchange="handleTextFileInput(event)">
+          <div class="font-mono-clean font-bold text-xs uppercase tracking-wider">
+            DRAG AND DROP .TXT FILE OR CLICK TO BROWSE
+          </div>
+          <div class="font-mono-clean text-[11px] text-slate-600 mt-0.5">
+            SUPPORTED: PLAIN TEXT (.TXT), MARKDOWN (.MD)
+          </div>
+        </div>
+
+        <!-- Textarea -->
+        <div class="relative">
+          <textarea id="textInput" rows="10" 
+            class="brutal-field p-4 text-xs sm:text-sm leading-relaxed"
+            placeholder="Paste raw text, articles, documentation, or transcript content here..."
+            oninput="handleTextChange()"></textarea>
+          
+          <div id="dropTextOverlay" class="hidden absolute inset-0 bg-[#FFE600] border-3 border-black flex items-center justify-center font-bold font-mono-clean text-xs uppercase tracking-wider">
+            DROP FILE TO LOAD TEXT
+          </div>
+        </div>
+
+        <!-- Input metadata & Length options -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-t-2 border-black pt-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold font-mono-clean uppercase text-slate-700">SUMMARY LENGTH:</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setLength('short')" id="pill-short" class="length-pill">[SHORT (30%)]</button>
+              <button onclick="setLength('medium')" id="pill-medium" class="length-pill active">[MEDIUM (50%)]</button>
+              <button onclick="setLength('detailed')" id="pill-detailed" class="length-pill">[DETAILED (70%)]</button>
+            </div>
+          </div>
+
+          <div class="text-xs font-mono-clean font-bold text-slate-700" id="textStats">
+            CHARACTERS: 0 | WORDS: 0 | EST. READ: 0 MIN
+          </div>
+        </div>
+
+        <!-- Process Button -->
+      <button id="textSummarizeBtn" onclick="summarizeText()" class="brutal-btn btn-green w-full py-4 text-sm font-extrabold tracking-wider mt-2">
+          GENERATE SUMMARY
+        </button>
+      </section>
+
+      <!-- 2. CSV MODE PANEL (Hidden by default) -->
+      <section id="panelCsv" class="brutal-card-lg p-5 sm:p-7 flex flex-col gap-4 hidden">
+        <div class="flex items-center justify-between border-b-2 border-black pb-3">
+          <span class="font-extrabold text-xs sm:text-sm uppercase tracking-wider font-mono-clean">
+            CSV DATA INPUT &amp; FILE SPECIFICATIONS
+          </span>
+          <button onclick="clearCsv()" class="brutal-btn btn-white px-3 py-1 text-xs">
+            CLEAR
+          </button>
+        </div>
+
+        <!-- Drag & drop zone -->
+        <div id="csvDropZone" 
+             onclick="document.getElementById('csvFileInput').click()"
+             ondragover="handleCsvDrag(event, true)"
+             ondragleave="handleCsvDrag(event, false)"
+             ondrop="handleCsvDrop(event)"
+             class="border-3 border-dashed border-black rounded p-8 sm:p-10 flex flex-col items-center justify-center text-center cursor-pointer bg-[#FFFDF7] hover:bg-[#FFF9D2] transition-colors">
+          <input type="file" id="csvFileInput" accept=".csv, .tsv, .txt" class="hidden" onchange="handleCsvFile(event)">
+          <span class="font-extrabold text-xs sm:text-sm uppercase tracking-widest font-mono-clean">
+            DRAG AND DROP .CSV FILE OR CLICK TO BROWSE
+          </span>
+          <span class="text-xs font-mono-clean text-slate-700 mt-1 font-bold">
+            PARSER SUPPORTS: COMMA (,), TAB (\t), SEMICOLON (;) WITH QUOTE ESCAPING
+          </span>
+          <span id="csvFileBadge" class="hidden mt-3 inline-block bg-[#000000] text-[#FFFFFF] px-3 py-1 text-xs font-mono-clean font-bold uppercase">
+            FILE LOADED
+          </span>
+        </div>
+
+        <!-- Raw Paste Alternative -->
+        <div class="border-2 border-black rounded p-3 bg-[#FFFDF7]">
+          <div class="flex items-center justify-between">
+            <span class="font-mono-clean text-xs font-bold uppercase">DIRECT TEXT INPUT (CSV/TSV):</span>
+            <button onclick="toggleRawCsvView()" id="rawCsvToggleBtn" class="text-xs font-mono-clean font-bold uppercase underline">
+              EXPAND
+            </button>
+          </div>
+          <div id="rawCsvContainer" class="mt-2 hidden">
+            <textarea id="rawCsvInput" rows="6" 
+              class="brutal-field p-3 text-xs leading-relaxed"
+              placeholder="Quarter,Product,Units_Sold,Revenue_USD,Region&#10;Q1,Keyboard,1840,165600,North America&#10;Q2,Monitor,920,414000,Europe"
+              oninput="handleRawCsvChange()"></textarea>
+          </div>
+        </div>
+
+        <div id="csvDetectedSpecs" class="font-mono-clean text-xs font-bold text-slate-700">
+          STATUS: NO DATASET LOADED
+        </div>
+
+        <!-- Process Button -->
+        <button id="csvSummarizeBtn" onclick="summarizeCsv()" class="brutal-btn btn-green w-full py-4 text-sm font-extrabold tracking-wider mt-2">
+          GENERATE SUMMARY
+        </button>
+      </section>
+
+      <!-- 3. OUTPUT & SUMMARY RESULTS CARD -->
+      <section id="outputCard" class="brutal-card-lg p-5 sm:p-7 flex flex-col gap-6 hidden bg-white">
+        
+        <!-- Header & Top Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b-2 border-black pb-4 gap-3">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-3 h-3 bg-[#00F59B] border-2 border-black"></span>
+            <h2 class="font-extrabold text-sm sm:text-base uppercase tracking-wider font-mono-clean">
+              ANALYSIS RESULTS &amp; SUMMARY
+            </h2>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="copySummary()" class="brutal-btn btn-yellow px-3 py-1.5 text-xs font-extrabold">
+              COPY TO CLIPBOARD
+            </button>
+            <button onclick="downloadSummary()" class="brutal-btn btn-white px-3 py-1.5 text-xs font-extrabold">
+              DOWNLOAD .TXT
+            </button>
+          </div>
+        </div>
+
+        <!-- Summary Metric Badges -->
+        <div id="statsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono-clean text-xs">
+          <div class="brutal-card p-3 bg-[#FFFDF7]">
+            <span class="block text-[10px] text-slate-500 uppercase font-bold">SOURCE VOLUME</span>
+            <span id="statOriginal" class="font-bold text-sm block mt-1">0 WORDS</span>
+          </div>
+          <div class="brutal-card p-3 bg-[#FFFDF7]">
+            <span class="block text-[10px] text-slate-500 uppercase font-bold">SUMMARY SIZE</span>
+            <span id="statSummary" class="font-bold text-sm block mt-1">0 WORDS</span>
+          </div>
+          <div class="brutal-card p-3 bg-[#FFE600]">
+            <span class="block text-[10px] text-black uppercase font-bold">REDUCTION RATIO</span>
+            <span id="statReduction" class="font-bold text-sm block mt-1">0%</span>
+          </div>
+          <div class="brutal-card p-3 bg-[#E2D9FF]">
+            <span class="block text-[10px] text-slate-800 uppercase font-bold">READING TIME SAVED</span>
+            <span id="statSaved" class="font-bold text-sm block mt-1">0 MIN</span>
+          </div>
+        </div>
+
+        <!-- Formatted Executive Summary Box -->
+        <div>
+          <span class="text-xs font-mono-clean font-bold uppercase text-slate-700 block mb-1.5">
+            EXECUTIVE SUMMARY:
+          </span>
+          <div id="summaryParagraph" class="brutal-card p-4 text-xs sm:text-sm leading-relaxed font-bold bg-[#FFFDF7]">
+            <!-- Injected -->
+          </div>
+        </div>
+
+        <!-- Key Takeaways Bullet List -->
+        <div id="takeawaysContainer">
+          <span class="text-xs font-mono-clean font-bold uppercase text-slate-700 block mb-1.5">
+            KEY TAKEAWAYS:
+          </span>
+          <ul id="takeawaysList" class="flex flex-col gap-2 text-xs sm:text-sm font-medium">
+            <!-- Injected -->
+          </ul>
+        </div>
+
+        <!-- CSV PREVIEW & TABULAR METRICS (CSV Mode Only) -->
+        <div id="csvOutputContainer" class="flex flex-col gap-5 hidden border-t-2 border-black pt-5">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-mono-clean font-bold uppercase text-slate-700">
+                SAMPLE PREVIEW (FIRST 5 ROWS):
+              </span>
+              <span id="csvTableStats" class="text-[11px] font-mono-clean font-bold text-slate-500 uppercase">
+                0 ROWS TOTAL
+              </span>
+            </div>
+            <div class="overflow-x-auto border-2 border-black rounded">
+              <table id="csvTablePreview" class="brutal-table font-mono-clean">
+                <!-- Injected Table -->
+              </table>
+            </div>
+          </div>
+
+          <!-- Numeric highlights -->
+          <div>
+            <span class="text-xs font-mono-clean font-bold uppercase text-slate-700 block mb-1.5">
+              NUMERICAL COLUMN ANALYSIS (SUM / AVG / MIN / MAX):
+            </span>
+            <div id="csvMetricsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-clean text-xs">
+              <!-- Injected numeric cards -->
+            </div>
+          </div>
+
+          <!-- Categorical highlights -->
+          <div id="categoricalSection">
+            <span class="text-xs font-mono-clean font-bold uppercase text-slate-700 block mb-1.5">
+              CATEGORICAL DISTRIBUTIONS:
+            </span>
+            <div id="csvCategoryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono-clean text-xs">
+              <!-- Injected categorical cards -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="text-center font-mono-clean text-xs font-bold text-slate-600 py-2">
+      TEXT &amp; CSV SUMMARIZER -- POWERED BY LOCAL OLLAMA
+    </footer>
+
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-6 brutal-card bg-black text-white px-5 py-2.5 text-xs font-bold font-mono-clean uppercase tracking-widest transform translate-y-24 transition-transform duration-150 z-50">
+    <span id="toastMsg">CONFIRMED</span>
+  </div>
+
+  <script>
+    /* ========================================================
+       STATE
+       ======================================================== */
+    let currentMode = 'text'; // 'text' | 'csv'
+    let summaryLength = 'medium'; // 'short' | 'medium' | 'detailed'
+    let currentSummaryText = '';
+    let parsedCsvRows = [];
+    let parsedCsvHeaders = [];
+    let detectedDelimiter = ',';
+    const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:8000' : '';
+
+    /* ========================================================
+       MODE SWITCHER
+       ======================================================== */
+    function setMode(mode) {
+      currentMode = mode;
+      const tabText = document.getElementById('tabText');
+      const tabCsv = document.getElementById('tabCsv');
+      const panelText = document.getElementById('panelText');
+      const panelCsv = document.getElementById('panelCsv');
+      const sampleBtn = document.getElementById('sampleBtn');
+
+      if (mode === 'text') {
+        tabText.className = 'brutal-btn btn-yellow py-3 text-sm font-extrabold tracking-wider';
+        tabCsv.className = 'brutal-btn btn-white py-3 text-sm font-extrabold tracking-wider';
+        panelText.classList.remove('hidden');
+        panelCsv.classList.add('hidden');
+        sampleBtn.textContent = 'LOAD TECH ARTICLE';
+      } else {
+        tabCsv.className = 'brutal-btn btn-yellow py-3 text-sm font-extrabold tracking-wider';
+        tabText.className = 'brutal-btn btn-white py-3 text-sm font-extrabold tracking-wider';
+        panelCsv.classList.remove('hidden');
+        panelText.classList.add('hidden');
+        sampleBtn.textContent = 'LOAD SALES DATA';
+      }
+    }
+
+    function setLength(len) {
+      summaryLength = len;
+      ['short', 'medium', 'detailed'].forEach(l => {
+        const pill = document.getElementById(`pill-${l}`);
+        if (l === len) {
+          pill.classList.add('active');
+        } else {
+          pill.classList.remove('active');
+        }
+      });
+      if (!document.getElementById('outputCard').classList.contains('hidden') && currentMode === 'text') {
+        summarizeText();
+      }
+    }
+
+    /* ========================================================
+       TEXT INPUT & DROP HANDLERS
+       ======================================================== */
+    const textInputArea = document.getElementById('textInput');
+    const dropTextOverlay = document.getElementById('dropTextOverlay');
+
+    function handleTextDrag(e, isOver) {
+      e.preventDefault();
+      const zone = document.getElementById('textDropZone');
+      if (isOver) {
+        zone.classList.add('bg-[#FFF9D2]');
+      } else {
+        zone.classList.remove('bg-[#FFF9D2]');
+      }
+    }
+
+    function handleTextDrop(e) {
+      e.preventDefault();
+      handleTextDrag(e, false);
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        readTextFile(e.dataTransfer.files[0]);
+      }
+    }
+
+    function handleTextFileInput(e) {
+      if (e.target.files && e.target.files[0]) {
+        readTextFile(e.target.files[0]);
+      }
+    }
+
+    textInputArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropTextOverlay.classList.remove('hidden');
+    });
+
+    textInputArea.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dropTextOverlay.classList.add('hidden');
+    });
+
+    textInputArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropTextOverlay.classList.add('hidden');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        readTextFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    function readTextFile(file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        textInputArea.value = event.target.result;
+        handleTextChange();
+        showToast('TEXT FILE LOADED');
+      };
+      reader.readAsText(file);
+    }
+
+    function handleTextChange() {
+      const text = textInputArea.value;
+      const chars = text.length;
+      const words = text.trim() ? text.trim().split(/\s+/).filter(Boolean).length : 0;
+      const readMin = Math.ceil(words / 200);
+      document.getElementById('textStats').textContent = `CHARACTERS: ${chars} | WORDS: ${words} | EST. READ: ${readMin} MIN`;
+    }
+
+    function clearText() {
+      textInputArea.value = '';
+      document.getElementById('textFileInput').value = '';
+      handleTextChange();
+      document.getElementById('outputCard').classList.add('hidden');
+      showToast('TEXT INPUT CLEARED');
+    }
+
+    /* ========================================================
+       CSV INPUT & PARSER
+       ======================================================== */
+    function toggleRawCsvView() {
+      const c = document.getElementById('rawCsvContainer');
+      const btn = document.getElementById('rawCsvToggleBtn');
+      if (c.classList.contains('hidden')) {
+        c.classList.remove('hidden');
+        btn.textContent = 'COLLAPSE';
+      } else {
+        c.classList.add('hidden');
+        btn.textContent = 'EXPAND';
+      }
+    }
+
+    function handleCsvDrag(e, isOver) {
+      e.preventDefault();
+      const zone = document.getElementById('csvDropZone');
+      if (isOver) {
+        zone.classList.add('bg-[#FFF9D2]');
+      } else {
+        zone.classList.remove('bg-[#FFF9D2]');
+      }
+    }
+
+    function handleCsvDrop(e) {
+      e.preventDefault();
+      handleCsvDrag(e, false);
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        readCsvFile(e.dataTransfer.files[0]);
+      }
+    }
+
+    function handleCsvFile(e) {
+      if (e.target.files && e.target.files[0]) {
+        readCsvFile(e.target.files[0]);
+      }
+    }
+
+    function readCsvFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target.result;
+        document.getElementById('rawCsvInput').value = content;
+        parseAndStoreCsv(content, file.name);
+        showToast('CSV FILE LOADED');
+      };
+      reader.readAsText(file);
+    }
+
+    function handleRawCsvChange() {
+      const val = document.getElementById('rawCsvInput').value;
+      if (val.trim()) {
+        parseAndStoreCsv(val, 'MANUAL_ENTRY.CSV');
+      }
+    }
+
+    function clearCsv() {
+      document.getElementById('rawCsvInput').value = '';
+      document.getElementById('csvFileInput').value = '';
+      document.getElementById('csvFileBadge').classList.add('hidden');
+      document.getElementById('csvDetectedSpecs').textContent = 'STATUS: NO DATASET LOADED';
+      parsedCsvRows = [];
+      parsedCsvHeaders = [];
+      document.getElementById('outputCard').classList.add('hidden');
+      showToast('CSV DATA CLEARED');
+    }
+
+    function detectDelimiter(firstLine) {
+      const commaCount = (firstLine.match(/,/g) || []).length;
+      const tabCount = (firstLine.match(/\t/g) || []).length;
+      const semiCount = (firstLine.match(/;/g) || []).length;
+      if (tabCount > commaCount && tabCount > semiCount) return '\t';
+      if (semiCount > commaCount && semiCount > tabCount) return ';';
+      return ',';
+    }
+
+    function parseCsvRow(str, delimiter) {
+      const pattern = new RegExp(`(?:^|${delimiter})(?:"([^"]*(?:""[^"]*)*)"|([^"${delimiter}]*))`, 'g');
+      const result = [];
+      let match;
+      while ((match = pattern.exec(str)) !== null) {
+        let val = match[1] !== undefined ? match[1].replace(/""/g, '"') : match[2];
+        result.push((val || '').trim());
+      }
+      return result;
+    }
+
+    function parseAndStoreCsv(csvText, fileName = 'DATASET') {
+      const lines = csvText.trim().split(/\r\n|\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) {
+        document.getElementById('csvDetectedSpecs').textContent = 'ERROR: CSV MUST CONTAIN A HEADER AND AT LEAST ONE DATA ROW';
+        return;
+      }
+
+      detectedDelimiter = detectDelimiter(lines[0]);
+      parsedCsvHeaders = parseCsvRow(lines[0], detectedDelimiter);
+      parsedCsvRows = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const row = parseCsvRow(lines[i], detectedDelimiter);
+        if (row.length === parsedCsvHeaders.length) {
+          parsedCsvRows.push(row);
+        }
+      }
+
+      const delimName = detectedDelimiter === '\t' ? 'TAB' : (detectedDelimiter === ';' ? 'SEMICOLON' : 'COMMA');
+      document.getElementById('csvDetectedSpecs').textContent = 
+        `FILE: ${fileName.toUpperCase()} | DELIMITER: ${delimName} | TOTAL ROWS: ${parsedCsvRows.length} | COLUMNS: ${parsedCsvHeaders.length}`;
+      
+      const badge = document.getElementById('csvFileBadge');
+      badge.textContent = `LOADED: ${parsedCsvRows.length} ROWS`;
+      badge.classList.remove('hidden');
+    }
+
+    /* ========================================================
+       SAMPLE DATASETS
+       ======================================================== */
+    function loadSample() {
+      if (currentMode === 'text') {
+        const article = `Distributed systems and cloud computing infrastructure have restructured modern enterprise software design. By migrating server provisioning, hardware fault-tolerance, and cluster orchestration to automated cloud vendors, technical teams concentrate directly on product capabilities.
+
+Recent enterprise telemetry demonstrates that shifting from legacy on-premise hardware to managed serverless execution platforms lowers idle operational resource waste by roughly 62%. Operations personnel no longer expend weekly schedules servicing manual operating system patches or configuring cold disaster recovery hardware in response to unexpected network surges.
+
+However, software engineering organizations must continuously address cold-start application delays, execution memory footprints, and complex multi-region consumption invoicing. Without granular observability metrics and programmatic budget thresholds, asynchronous micro-invocations can rapidly trigger unsustainable platform fees.
+
+To extract maximum economic efficiency from distributed services, high-performance engineering groups are standardizing on edge computing nodes, ahead-of-time code compilation, and strict zero-trust security postures. These complementary architectural standards deliver worldwide single-digit millisecond latency, bounded financial commitments, and consistent software availability.`;
+
+        textInputArea.value = article;
+        handleTextChange();
+        showToast('SAMPLE ARTICLE LOADED');
+      } else {
+        const csvData = `Quarter,Product_Line,Units_Sold,Unit_Price_USD,Total_Revenue_USD,Sales_Territory
+Q1,Industrial Router,1450,420,609000,North America
+Q1,Managed Switch,2800,210,588000,Europe
+Q1,Fiber Optic Transceiver,8900,45,400500,Asia Pacific
+Q2,Industrial Router,1820,420,764400,North America
+Q2,Managed Switch,3100,210,651000,North America
+Q2,Fiber Optic Transceiver,11200,45,504000,Europe
+Q3,Industrial Router,2100,420,882000,Europe
+Q3,Managed Switch,3400,210,714000,Asia Pacific
+Q3,Fiber Optic Transceiver,12400,45,558000,North America
+Q4,Industrial Router,2400,420,1008000,North America
+Q4,Managed Switch,3950,210,829500,Europe
+Q4,Fiber Optic Transceiver,14100,45,634500,Asia Pacific`;
+
+        document.getElementById('rawCsvInput').value = csvData;
+        parseAndStoreCsv(csvData, 'ENTERPRISE_SALES_ANNUAL.CSV');
+        showToast('SAMPLE CSV LOADED');
+      }
+    }
+
+    /* ========================================================
+       TEXT SUMMARIZATION (Local Ollama)
+       ======================================================== */
+    async function requestOllamaSummary(kind, content) {
+      const response = await fetch(`${API_BASE}/api/summarize`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, content, length: summaryLength })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Ollama request failed.');
+      return data;
+    }
+
+    async function checkOllama() {
+      const badge = document.getElementById('ollamaStatus');
+      try {
+        const response = await fetch(`${API_BASE}/api/status`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Ollama unavailable');
+        badge.textContent = `OLLAMA: ${data.model}`;
+        badge.className = 'inline-block bg-[#00F59B] border-2 border-black px-2 py-0.5 text-xs font-mono-clean font-bold tracking-widest uppercase';
+      } catch (error) {
+        badge.textContent = 'OLLAMA: OFFLINE';
+        badge.title = window.location.protocol === 'file:'
+          ? 'Open the app through Start Summarizer.bat or http://127.0.0.1:8000. If the server is already running, this page can also connect directly.'
+          : error.message;
+        badge.className = 'inline-block bg-[#FFE600] border-2 border-black px-2 py-0.5 text-xs font-mono-clean font-bold tracking-widest uppercase';
+      }
+    }
+    checkOllama();
+
+    function renderTakeaways(takeaways) {
+      const list = document.getElementById('takeawaysList');
+      list.innerHTML = '';
+      takeaways.forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-3 p-3 bg-[#FFFDF7] border-2 border-black rounded';
+        li.innerHTML = `<span class="inline-block bg-black text-white px-2 py-0.5 text-[11px] font-mono-clean font-bold shrink-0">[${idx + 1}]</span><span class="leading-relaxed font-mono-clean font-bold text-xs">${escapeHtml(item)}</span>`;
+        list.appendChild(li);
+      });
+    }
+
+    async function summarizeText() {
+      const text = textInputArea.value.trim();
+      if (!text) return showToast('TEXT INPUT EMPTY');
+      const button = document.getElementById('textSummarizeBtn');
+      button.disabled = true; button.textContent = 'ASKING LOCAL OLLAMA...';
+      try {
+        const result = await requestOllamaSummary('text', text);
+        const summaryParagraph = result.summary;
+        const takeaways = result.takeaways.length ? result.takeaways : [summaryParagraph];
+        const origWordCount = (text.match(/\b[\p{L}\p{N}]+\b/gu) || []).length;
+        const summWordCount = (summaryParagraph.match(/\b[\p{L}\p{N}]+\b/gu) || []).length;
+        const reduction = Math.max(0, Math.round(((origWordCount - summWordCount) / (origWordCount || 1)) * 100));
+        const savedMin = Math.max(0, Math.ceil((origWordCount - summWordCount) / 200));
+        document.getElementById('statOriginal').textContent = `${origWordCount} WORDS`;
+        document.getElementById('statSummary').textContent = `${summWordCount} WORDS`;
+        document.getElementById('statReduction').textContent = `${reduction}%`;
+        document.getElementById('statSaved').textContent = `${savedMin} MIN`;
+        document.getElementById('summaryParagraph').textContent = summaryParagraph;
+        renderTakeaways(takeaways);
+        document.getElementById('csvOutputContainer').classList.add('hidden');
+        document.getElementById('outputCard').classList.remove('hidden');
+        currentSummaryText = [`EXECUTIVE SUMMARY (${result.model}):`, summaryParagraph, '', 'KEY TAKEAWAYS:', takeaways.map((t, i) => `[${i + 1}] ${t}`).join('\n'), '', `METRICS: ORIGINAL ${origWordCount} WORDS | SUMMARY ${summWordCount} WORDS | REDUCTION ${reduction}% | TIME SAVED ${savedMin} MIN`].join('\n');
+        document.getElementById('outputCard').scrollIntoView({ behavior: 'smooth' });
+        showToast('OLLAMA SUMMARY GENERATED');
+      } catch (error) {
+        showToast(error.message.length > 90 ? 'OLLAMA ERROR - CHECK CONNECTION' : error.message.toUpperCase());
+        document.getElementById('ollamaStatus').title = error.message;
+        checkOllama();
+      } finally {
+        button.disabled = false; button.textContent = 'GENERATE SUMMARY';
+      }
+    }
+
+    /* ========================================================
+       CSV ANALYSIS & SUMMARIZATION
+       ======================================================== */
+    async function summarizeCsv() {
+      const raw = document.getElementById('rawCsvInput').value.trim();
+      if (!parsedCsvRows.length && raw) {
+        parseAndStoreCsv(raw, 'PASTED_DATA.CSV');
+      }
+
+      if (!parsedCsvRows.length || !parsedCsvHeaders.length) {
+        showToast('NO CSV DATA FOUND');
+        return;
+      }
+
+      const rowCount = parsedCsvRows.length;
+      const colCount = parsedCsvHeaders.length;
+
+      const numericCols = [];
+      const categoricalCols = [];
+
+      // Categorize columns
+      parsedCsvHeaders.forEach((h, colIdx) => {
+        let numericCount = 0;
+        parsedCsvRows.forEach(row => {
+          const clean = (row[colIdx] || '').replace(/[\$,]/g, '').trim();
+          if (clean !== '' && !isNaN(Number(clean))) {
+            numericCount++;
+          }
+        });
+
+        if (numericCount >= rowCount * 0.7) {
+          numericCols.push(colIdx);
+        } else {
+          categoricalCols.push(colIdx);
+        }
+      });
+
+      // Calculate numeric statistics (Sum, Mean, Min, Max)
+      const numStats = {};
+      numericCols.forEach(idx => {
+        const colName = parsedCsvHeaders[idx];
+        let sum = 0;
+        let min = Infinity;
+        let max = -Infinity;
+        let count = 0;
+
+        parsedCsvRows.forEach(row => {
+          const val = Number((row[idx] || '').replace(/[\$,]/g, '').trim());
+          if (!isNaN(val)) {
+            sum += val;
+            if (val < min) min = val;
+            if (val > max) max = val;
+            count++;
+          }
+        });
+
+        if (count > 0) {
+          numStats[colName] = {
+            sum: Math.round(sum * 100) / 100,
+            avg: Math.round((sum / count) * 100) / 100,
+            min,
+            max,
+            count
+          };
+        }
+      });
+
+      // Categorical distributions
+      const catStats = {};
+      categoricalCols.forEach(idx => {
+        const colName = parsedCsvHeaders[idx];
+        const freq = {};
+        parsedCsvRows.forEach(row => {
+          const val = row[idx];
+          if (val) freq[val] = (freq[val] || 0) + 1;
+        });
+
+        const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]);
+        if (sorted.length) {
+          catStats[colName] = {
+            top: sorted[0][0],
+            topCount: sorted[0][1],
+            uniqueCount: sorted.length
+          };
+        }
+      });
+
+      const numKeys = Object.keys(numStats);
+      const catKeys = Object.keys(catStats);
+
+      // Ask the local model to explain the dataset using computed statistics and sample rows.
+      const modelInput = JSON.stringify({ headers: parsedCsvHeaders, totalRows: rowCount,
+        numericStatistics: numStats, categoricalDistributions: catStats,
+        sampleRows: parsedCsvRows.slice(0, 20) });
+      const button = document.getElementById('csvSummarizeBtn');
+      button.disabled = true; button.textContent = 'ASKING LOCAL OLLAMA...';
+      let summaryParagraph, takeaways, modelName;
+      try {
+        const result = await requestOllamaSummary('csv', modelInput);
+        summaryParagraph = result.summary;
+        takeaways = result.takeaways.length ? result.takeaways : [summaryParagraph];
+        modelName = result.model;
+      } catch (error) {
+        showToast(error.message.length > 90 ? 'OLLAMA ERROR - CHECK CONNECTION' : error.message.toUpperCase());
+        checkOllama();
+        button.disabled = false; button.textContent = 'GENERATE SUMMARY';
+        return;
+      } finally {
+        button.disabled = false; button.textContent = 'GENERATE SUMMARY';
+      }
+
+      // Update stat cards
+      document.getElementById('statOriginal').textContent = `${rowCount} ROWS`;
+      document.getElementById('statSummary').textContent = `${colCount} COLUMNS`;
+      document.getElementById('statReduction').textContent = `${numKeys.length} NUM / ${catKeys.length} CAT`;
+      document.getElementById('statSaved').textContent = `${Math.max(1, Math.round(rowCount / 8))} MIN`;
+
+      document.getElementById('summaryParagraph').textContent = summaryParagraph;
+
+      // Populate takeaways
+      renderTakeaways(takeaways);
+
+      // Table preview (first 5 rows)
+      document.getElementById('csvTableStats').textContent = `${rowCount} TOTAL ROWS INGESTED`;
+      const table = document.getElementById('csvTablePreview');
+      let tableHtml = '<thead><tr>';
+      parsedCsvHeaders.forEach(h => {
+        tableHtml += `<th>${escapeHtml(h)}</th>`;
+      });
+      tableHtml += '</tr></thead><tbody>';
+
+      parsedCsvRows.slice(0, 5).forEach(row => {
+        tableHtml += '<tr>';
+        row.forEach(cell => {
+          tableHtml += `<td>${escapeHtml(cell)}</td>`;
+        });
+        tableHtml += '</tr>';
+      });
+      tableHtml += '</tbody>';
+      table.innerHTML = tableHtml;
+
+      // Numerical cards
+      const numGrid = document.getElementById('csvMetricsGrid');
+      numGrid.innerHTML = '';
+      if (numKeys.length === 0) {
+        numGrid.innerHTML = '<div class="text-xs font-mono-clean text-slate-500">NO NUMERICAL COLUMNS DETECTED.</div>';
+      } else {
+        Object.entries(numStats).forEach(([name, stat]) => {
+          const card = document.createElement('div');
+          card.className = 'brutal-card p-3 bg-[#FFFDF7]';
+          card.innerHTML = `
+            <div class="font-mono-clean font-bold text-xs uppercase text-slate-600">[COLUMN: ${escapeHtml(name)}]</div>
+            <div class="font-mono-clean text-sm font-extrabold mt-1">TOTAL: ${stat.sum.toLocaleString()}</div>
+            <div class="font-mono-clean text-xs text-slate-800 font-bold mt-1">
+              AVERAGE: ${stat.avg.toLocaleString()} | MIN: ${stat.min.toLocaleString()} | MAX: ${stat.max.toLocaleString()}
+            </div>
+          `;
+          numGrid.appendChild(card);
+        });
+      }
+
+      // Categorical cards
+      const catGrid = document.getElementById('csvCategoryGrid');
+      catGrid.innerHTML = '';
+      if (catKeys.length === 0) {
+        catGrid.innerHTML = '<div class="text-xs font-mono-clean text-slate-500">NO CATEGORICAL COLUMNS DETECTED.</div>';
+      } else {
+        Object.entries(catStats).forEach(([name, stat]) => {
+          const card = document.createElement('div');
+          card.className = 'brutal-card p-3 bg-[#FFFDF7]';
+          card.innerHTML = `
+            <div class="font-mono-clean font-bold text-xs uppercase text-slate-600">[COLUMN: ${escapeHtml(name)}]</div>
+            <div class="font-mono-clean text-sm font-extrabold mt-1">TOP: ${escapeHtml(stat.top)}</div>
+            <div class="font-mono-clean text-xs text-slate-800 font-bold mt-1">
+              FREQUENCY: ${stat.topCount} OCCURRENCES | DISTINCT VALUES: ${stat.uniqueCount}
+            </div>
+          `;
+          catGrid.appendChild(card);
+        });
+      }
+
+      document.getElementById('csvOutputContainer').classList.remove('hidden');
+      document.getElementById('outputCard').classList.remove('hidden');
+
+      currentSummaryText = [
+        `CSV DATASET SUMMARY (${modelName}):`,
+        summaryParagraph,
+        "",
+        "KEY TAKEAWAYS:",
+        takeaways.map((t, i) => `[${i + 1}] ${t}`).join("\n"),
+        "",
+        "NUMERICAL COLUMN METRICS:",
+        Object.entries(numStats).map(([name, s]) => `* ${name}: TOTAL=${s.sum}, AVG=${s.avg}, MIN=${s.min}, MAX=${s.max}`).join("\n"),
+        "",
+        `TOTAL ROWS: ${rowCount} | TOTAL COLUMNS: ${colCount}`
+      ].join("\n");
+
+      document.getElementById('outputCard').scrollIntoView({ behavior: 'smooth' });
+      showToast('CSV SUMMARY GENERATED');
+    }
+
+    /* ========================================================
+       ACTIONS: COPY & DOWNLOAD
+       ======================================================== */
+    function copySummary() {
+      if (!currentSummaryText) return;
+
+      const dummy = document.createElement('textarea');
+      dummy.value = currentSummaryText;
+      document.body.appendChild(dummy);
+      dummy.select();
+      try {
+        document.execCommand('copy');
+        showToast('COPIED TO CLIPBOARD');
+      } catch (e) {
+        showToast('CLIPBOARD ACCESS DENIED');
+      }
+      document.body.removeChild(dummy);
+    }
+
+    function downloadSummary() {
+      if (!currentSummaryText) return;
+
+      const blob = new Blob([currentSummaryText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SUMMARY_EXPORT_${Date.now()}.TXT`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('FILE DOWNLOAD STARTED');
+    }
+
+    /* ========================================================
+       TOAST & UTILITIES
+       ======================================================== */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.textContent = message;
+
+      toast.classList.remove('translate-y-24');
+      toast.classList.add('translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('translate-y-0');
+        toast.classList.add('translate-y-24');
+      }, 2000);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
